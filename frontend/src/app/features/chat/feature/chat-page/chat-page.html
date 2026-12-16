@@ -1,0 +1,97 @@
+<div class="layout">
+  @if (drawerOpen()) {
+    <button type="button" class="scrim" aria-label="Menü schließen" (click)="drawerOpen.set(false)"></button>
+  }
+
+  <aside id="conversations" class="drawer" [class.open]="drawerOpen()" aria-label="Unterhaltungen">
+    <div class="drawer-head">
+      <button type="button" class="icon close" aria-label="Menü schließen" (click)="drawerOpen.set(false)">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <h2>Unterhaltungen</h2>
+    </div>
+    <app-conversation-list
+      [conversations]="store.conversations()"
+      [activeId]="store.activeId()"
+      (newConversation)="newConversation()"
+      (selected)="drawerOpen.set(false)"
+    />
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <button
+        type="button" class="icon burger" aria-label="Menü öffnen" aria-controls="conversations"
+        [attr.aria-expanded]="drawerOpen()" (click)="drawerOpen.set(true)"
+      >
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+      </button>
+
+      <!-- Platzhalter für das Logo: durch <img src="logo.svg" alt="OpenEuroLLM"> ersetzen, sobald die Datei vorliegt -->
+      <div class="brand">OpenEuroLLM</div>
+
+      <div class="tools">
+        <button type="button" class="icon" aria-label="Neue Unterhaltung" (click)="newConversation()">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+        </button>
+        <div class="more">
+          <button
+            type="button" class="icon" aria-label="Weitere Optionen" aria-haspopup="menu"
+            [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())"
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+          </button>
+          @if (menuOpen()) {
+            <div class="menu" role="menu">
+              <button type="button" role="menuitem" [disabled]="!store.activeId()" (click)="openRename()">Umbenennen</button>
+              <button type="button" role="menuitem" class="danger" [disabled]="!store.activeId()" (click)="openDelete()">Löschen</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <app-message-list
+      [messages]="store.messages()"
+      [streaming]="store.isStreaming()"
+      [loading]="store.loadingMessages()"
+      (regenerate)="store.regenerate()"
+      (suggest)="onSuggest($event)"
+    />
+
+    @if (store.error(); as error) {
+      <div class="banner" role="alert">
+        <span>{{ error.message }}</span>
+        <button type="button" (click)="store.dismissError()">Schließen</button>
+      </div>
+    }
+
+    <app-message-input
+      [(draft)]="draft"
+      [streaming]="store.isStreaming()"
+      (send)="onSend($event)"
+      (stop)="store.stop()"
+    />
+  </main>
+</div>
+
+<dialog #renameDialog aria-labelledby="rename-title">
+  <form (submit)="saveRename($event)">
+    <h2 id="rename-title">Unterhaltung umbenennen</h2>
+    <label class="visually-hidden" for="rename-input">Neuer Titel</label>
+    <input id="rename-input" type="text" maxlength="200" [value]="renameValue()" (input)="renameValue.set($any($event.target).value)" />
+    <div class="buttons">
+      <button type="button" (click)="renameDialog.close()">Abbrechen</button>
+      <button type="submit" class="primary" [disabled]="!renameValue().trim()">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog #deleteDialog aria-labelledby="delete-title">
+  <h2 id="delete-title">Unterhaltung löschen?</h2>
+  <p>Die Unterhaltung „{{ store.activeConversation()?.title }}“ und alle Nachrichten werden dauerhaft gelöscht.</p>
+  <div class="buttons">
+    <button type="button" (click)="deleteDialog.close()">Abbrechen</button>
+    <button type="button" class="primary danger" (click)="confirmDelete()">Löschen</button>
+  </div>
+</dialog>

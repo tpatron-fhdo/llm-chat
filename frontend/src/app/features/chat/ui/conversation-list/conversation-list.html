@@ -1,0 +1,26 @@
+<div class="body">
+  <button type="button" class="new" (click)="newConversation.emit()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    Neue Unterhaltung
+  </button>
+
+  @for (group of groups(); track group.label) {
+    <section>
+      <h3>{{ group.label }}</h3>
+      <ul>
+        @for (c of group.items; track c.id) {
+          <li>
+            <a
+              [routerLink]="['/c', c.id]"
+              [class.active]="c.id === activeId()"
+              [attr.aria-current]="c.id === activeId() ? 'page' : null"
+              (click)="selected.emit()"
+            >{{ c.title }}</a>
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <p class="hint">Noch keine Unterhaltungen.</p>
+  }
+</div>

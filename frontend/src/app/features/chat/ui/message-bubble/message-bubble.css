@@ -1,0 +1,27 @@
+:host { display: block; }
+.bubble { box-sizing: border-box; padding: 0.8rem 1rem; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.user {
+  margin-left: auto; max-width: 80%;
+  background: var(--color-bubble-user-bg); color: var(--color-bubble-user-fg);
+  border-radius: var(--radius-bubble) var(--radius-bubble) 4px var(--radius-bubble);
+  white-space: pre-wrap; line-height: 1.45;
+}
+.assistant {
+  max-width: min(100%, 46rem);
+  background: var(--color-bubble-assistant-bg); color: var(--color-bubble-assistant-fg);
+  border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) 4px;
+}
+.note { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--color-text-muted); }
+.note.error { color: var(--color-danger); }
+.actions { display: flex; gap: 0.25rem; margin: 0.5rem -0.4rem -0.3rem; }
+.action {
+  min-height: 2rem; padding: 0 0.6rem; border: 0; border-radius: 8px; background: transparent;
+  color: var(--color-text-muted); font: inherit; font-size: 0.8125rem; cursor: pointer;
+}
+.action:hover { background: var(--color-surface-hover); color: var(--color-ink); }
+.dots { display: inline-flex; gap: 5px; padding: 0.35rem 0; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-text-muted); animation: blink 1.2s infinite ease-in-out; }
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dots i { animation: none; opacity: 0.6; } }

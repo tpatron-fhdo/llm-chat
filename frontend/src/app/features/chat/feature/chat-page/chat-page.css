@@ -1,0 +1,66 @@
+:host { display: block; height: 100dvh; }
+.layout { display: flex; height: 100%; background: var(--color-bg); color: var(--color-ink); }
+
+/* Seitenleiste: auf dem Smartphone eine Schublade, ab 60rem dauerhaft sichtbar */
+.drawer {
+  position: fixed; inset: 0 auto 0 0; z-index: 20; width: min(86vw, 20rem); display: flex; flex-direction: column;
+  background: var(--color-bg); border-right: 1px solid var(--color-border);
+  transform: translateX(-100%); transition: transform 0.2s ease;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.drawer.open { transform: translateX(0); }
+.drawer-head { flex: none; display: flex; align-items: center; gap: 0.25rem; height: 4rem; padding: 0 0.5rem; border-bottom: 1px solid var(--color-border); }
+.drawer-head h2 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.drawer app-conversation-list { flex: 1; min-height: 0; }
+.scrim { position: fixed; inset: 0; z-index: 10; border: 0; background: rgb(0 0 0 / 0.45); }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
+.header {
+  flex: none; height: calc(4rem + env(safe-area-inset-top, 0px)); box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) 0.5rem 0; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--color-border);
+}
+.brand { font-weight: 700; font-size: 1.0625rem; letter-spacing: 0.01em; }
+.tools { display: flex; align-items: center; }
+.icon {
+  width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; border-radius: 12px;
+  background: transparent; color: var(--color-ink); cursor: pointer;
+}
+.icon:hover { background: var(--color-surface-hover); }
+.more { position: relative; }
+.menu {
+  position: absolute; right: 0; top: 100%; z-index: 5; min-width: 11rem; padding: 0.25rem; display: flex; flex-direction: column;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+}
+.menu button {
+  min-height: 2.75rem; padding: 0 0.9rem; border: 0; border-radius: 8px; background: transparent; color: var(--color-ink);
+  font: inherit; font-size: 0.9375rem; text-align: left; cursor: pointer;
+}
+.menu button:hover:not(:disabled) { background: var(--color-surface-hover); }
+.menu button:disabled { opacity: 0.45; cursor: not-allowed; }
+.menu .danger { color: var(--color-danger); }
+
+.banner {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 1rem 0.5rem;
+  padding: 0.6rem 0.9rem; border-radius: 12px; background: var(--color-danger-bg); color: var(--color-danger); font-size: 0.875rem;
+}
+.banner button { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; min-height: 2.75rem; }
+
+dialog { width: min(92vw, 24rem); padding: 1.25rem; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); color: var(--color-ink); }
+dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+dialog h2 { margin: 0 0 0.75rem; font-size: 1.125rem; }
+dialog p { margin: 0 0 1rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
+dialog input { width: 100%; box-sizing: border-box; min-height: 3rem; padding: 0 1rem; border: 2px solid var(--color-ink); border-radius: 12px; background: var(--color-bg); color: var(--color-ink); font: inherit; }
+.buttons { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+.buttons button { min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--color-border); border-radius: 999px; background: transparent; color: var(--color-ink); font: inherit; font-weight: 500; cursor: pointer; }
+.buttons .primary { border-color: transparent; background: var(--color-accent); color: var(--color-accent-contrast); }
+.buttons .primary.danger { background: var(--color-danger-solid); }
+.buttons .primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+@media (min-width: 60rem) {
+  .drawer { position: static; transform: none; width: 19rem; flex: none; transition: none; }
+  .drawer-head .close, .scrim, .burger { display: none; }
+  .drawer-head { padding-left: 1rem; }
+  .header { padding-left: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }

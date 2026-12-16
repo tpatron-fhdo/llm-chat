@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chat}
+    username: ${DB_USER:chat}
+    password: ${DB_PASSWORD:chat}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none          # Schema gehört allein Flyway
+  flyway:
+    enabled: true
+  mvc:
+    async:
+      request-timeout: 900000 # ms; lange SSE-Antworten (CPU-Betrieb) nicht nach 30 s abbrechen
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:jobautomation/OpenEuroLLM-German}
+          num-ctx: ${OLLAMA_NUM_CTX:8192}
+
+app:
+  chat:
+    system-prompt: "Du bist ein hilfreicher Assistent. Antworte auf Deutsch, sofern nicht anders gewünscht."
+    max-history-messages: 20
+    num-ctx: ${OLLAMA_NUM_CTX:8192}   # gleicher Wert wie bei Ollama, Grundlage des Token-Budgets
+    context-reserve-tokens: 1024      # Platz für die Antwort
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    de.bachelorthesis: INFO

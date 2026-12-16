@@ -1,0 +1,67 @@
+# Startet Datenbank, Backend und Frontend. Ollama läuft NICHT in Docker, sondern nativ auf dem Windows-Host
+# (nur so ist die AMD-GPU nutzbar). Das Backend erreicht es über host.docker.internal.
+#
+#   docker compose up --build            # Anwendung unter http://localhost
+#   docker compose --profile cpu-ollama up --build   # Ollama zusätzlich im Container (nur CPU)
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: chat
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d chat"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Nur als CPU-Fallback; für das 12B-Modell mindestens 12 GB RAM einplanen.
+  ollama:
+    profiles: ["cpu-ollama"]
+    image: ollama/ollama
+    mem_limit: ${OLLAMA_MEM_LIMIT:-16g}
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/chat
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-jobautomation/OpenEuroLLM-German}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-8192}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8081:8081"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  ollama-data:   # nur für das Profil cpu-ollama

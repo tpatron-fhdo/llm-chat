@@ -1,0 +1,32 @@
+@if (message().role === 'USER') {
+  <div class="bubble user">{{ message().content }}</div>
+} @else {
+  <article class="bubble assistant" [attr.aria-busy]="message().status === 'STREAMING' || message().status === 'PENDING'">
+    @if (message().status === 'PENDING') {
+      <span class="dots" role="status" aria-label="Antwort wird erstellt"><i></i><i></i><i></i></span>
+    } @else if (message().content) {
+      <app-markdown-view [source]="message().content" />
+    }
+
+    @if (message().status === 'ERROR') {
+      <p class="note error" role="alert">
+        {{ message().error?.message ?? 'Die Antwort konnte nicht erzeugt werden.' }}
+      </p>
+    } @else if (message().status === 'ABORTED') {
+      <p class="note">Antwort abgebrochen</p>
+    }
+
+    @if (message().status !== 'PENDING' && message().status !== 'STREAMING') {
+      <div class="actions">
+        @if (message().content) {
+          <button type="button" class="action" (click)="copy()">{{ copied() ? 'Kopiert' : 'Kopieren' }}</button>
+        }
+        @if (canRegenerate() || message().status === 'ERROR') {
+          <button type="button" class="action" (click)="regenerate.emit()">
+            {{ message().status === 'ERROR' ? 'Erneut versuchen' : 'Neu generieren' }}
+          </button>
+        }
+      </div>
+    }
+  </article>
+}
